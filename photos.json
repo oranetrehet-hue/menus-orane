@@ -23,9 +23,17 @@
   "essai": "2026-11-10",
   "img": "https://static.jow.fr/1200x630/recipes/YAkgjC68OTROGA.jpg"
  },
+ "https://jow.fr/fr/recipes/flammekueeche-7w0xjarj6dds03ou0ngz": {
+  "essai": "2026-11-30",
+  "img": "https://static.jow.fr/1200x630/patterns/kale-01-202309.png_merge_recipes/nBW01ftuYtDRow.png.jpg"
+ },
  "https://jow.fr/fr/recipes/pates-carbo-et-poireaux-88d6f32k40s42raj0tru": {
   "essai": "2026-11-10",
   "img": "https://static.jow.fr/1200x630/patterns/powder-02-202309.png_merge_recipes/SnuQhlGqDYM0yQ.png.jpg"
+ },
+ "https://jow.fr/fr/recipes/pates-cremeuses-a-la-tomate-et-lardons-97dzc2kcb2df9fmd0y2s": {
+  "essai": "2026-11-30",
+  "img": "https://static.jow.fr/1200x630/recipes/FNoCES37G2n0cg.jpg"
  },
  "https://jow.fr/fr/recipes/pates-cremeuses-aux-champignons-a-l-italienne-96bb9s7pk27y34pi16jr": {
   "essai": "2026-11-10",
@@ -34,6 +42,10 @@
  "https://jow.fr/fr/recipes/poelee-de-pommes-de-terre-courgettes-et-gesiers-8yel2bnhh040030z0lwb": {
   "essai": "2026-11-10",
   "img": "https://static.jow.fr/1200x630/recipes/hyRWE7TDJD0IGA.jpg"
+ },
+ "https://jow.fr/fr/recipes/poulet-facon-mafe-et-riz-8lqn6ri6lq3qi7930qzc": {
+  "essai": "2026-11-30",
+  "img": "https://static.jow.fr/1200x630/recipes/i0r5cHUCsg3X1Q.jpg"
  },
  "https://jow.fr/fr/recipes/poulet-sauce-moutarde-83ik0b9dizx31qkv0v9y": {
   "essai": "2026-11-10",
@@ -67,6 +79,14 @@
   "essai": "2026-11-10",
   "img": "https://static.jow.fr/1200x630/recipes/0YeuQTs0ng0Nmw.jpg"
  },
+ "https://jow.fr/recipes/butter-chicken-et-riz-8vs9j1e2a9cw02ys1dkw": {
+  "essai": "2026-11-30",
+  "img": "https://static.jow.fr/1200x630/recipes/Cx35sVEccKXKrA.jpg"
+ },
+ "https://jow.fr/recipes/cheeseburger-a-la-tomme-et-frites-maison-87raii62h2yfioyk08uy": {
+  "essai": "2026-11-30",
+  "img": "https://static.jow.fr/1200x630/patterns/kale-01-202309.png_merge_recipes/Xwbt4PAtcAOLfg.png.jpg"
+ },
  "https://jow.fr/recipes/dahl-de-lentilles-corail-7ve6ie0parb403dj0nsk": {
   "essai": "2026-11-10",
   "img": "https://static.jow.fr/1200x630/patterns/powder-03-202309.png_merge_recipes/fDsi7eYncf7Rqg.png.jpg"
@@ -74,6 +94,10 @@
  "https://jow.fr/recipes/gnocchi-facon-carbonara-92o67rnc1zgg032j0pxv": {
   "essai": "2026-11-10",
   "img": "https://static.jow.fr/1200x630/recipes/AKC28yUqC0EAIQ.jpg"
+ },
+ "https://jow.fr/recipes/nouilles-sautees-au-boeuf-caramelise-9bw7h1o9hla48zs60ihx": {
+  "essai": "2026-11-30",
+  "img": "https://static.jow.fr/1200x630/recipes/iOxvNWbj360BOQ.jpg"
  },
  "https://jow.fr/recipes/pates-au-poulet-et-chorizo-a-la-creme-8pueasx96gsw8yr516nh": {
   "essai": "2026-11-23",
@@ -123,12 +147,16 @@
   "essai": "2026-11-10",
   "img": "https://img.hellofresh.com/hellofresh_s3/image/HelloFresh_Y22_R221_W22_FR_PFR29804623-1_Main_high-f44ddc6d.jpg"
  },
+ "https://www.hellofresh.fr/recipes/quesadillas-veggie-au-poivron-and-cheddar-62b26293cdeeff1d7e0f9549": {
+  "essai": "2026-11-30",
+  "img": "https://img.hellofresh.com/hellofresh_s3/image/HF220603_R208_W29_FR_QFR29804172-1_KB_Main_low-37722f31.jpg"
+ },
  "https://www.quitoque.fr/recettes/poulet-caramelise-au-miel-et-poireaux": {
-  "essai": "2026-11-23",
+  "essai": "2026-11-30",
   "img": ""
  },
  "https://www.quitoque.fr/recettes/salade-de-feta-pois-chiches-rotis-et-courgette-marinee": {
-  "essai": "2026-11-23",
+  "essai": "2026-11-30",
   "img": ""
  }
 }
