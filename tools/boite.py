@@ -205,6 +205,13 @@ def main() -> None:
     elif args[0] == "traite" and len(args) == 2:
         appel("DELETE", f"/api/retours/{int(args[1])}")
         print(f"Retour {args[1]} marqué pris en compte.")
+    elif args[0] in ("fait", "pas-fait") and len(args) == 2:
+        # Une recette cochée « C'est fait » (ou décochée) : grise la recette dans l'appli et passe à la suivante.
+        appel("POST", "/api/coches", {"semaine": "faits", "item": args[1], "coche": args[0] == "fait", "par": "O"})
+        print(f"{args[1]} : {'faite' if args[0] == 'fait' else 'pas faite'}")
+    elif args[0] == "faits":
+        for c in appel("GET", "/api/coches?semaine=faits").get("coches", []):
+            print(c["item"])
     elif args[0] == "plan":
         plan()
     elif args[0] == "proposer" and len(args) == 3:

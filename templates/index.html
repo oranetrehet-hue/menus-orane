@@ -14,7 +14,7 @@
   {# Un bloc par repas cuisiné (le soir, ou le midi quand le soir est au resto), pour cette semaine et la suivante
      si elle est déjà prête : app.js montre celui du jour, même sans republier l'appli. #}
   {% for j in jours_accueil %}
-  <section class="jour" data-jour="{{ j.iso }}" data-moment="{{ j.moment }}" data-nom-jour="{{ j.nom_jour }}"{% if not loop.first %} hidden{% endif %}>
+  <section class="jour" data-jour="{{ j.iso }}" data-moment="{{ j.moment }}" data-nom-jour="{{ j.nom_jour }}" data-page="{{ j.plat.page if j.plat else '' }}"{% if not loop.first %} hidden{% endif %}>
     {% set r = j.plat %}
     {% if r %}
     <a class="plat-du-jour" href="recettes/{{ r.page }}">
@@ -68,7 +68,7 @@
   <div class="grille-semaine">
     {% for j in m.jours_affiches %}
     {% set r = j.plat %}
-    <a class="tuile"{% if r %} href="recettes/{{ r.page }}"{% endif %} data-tuile-jour="{{ j.iso }}">
+    <a class="tuile"{% if r %} href="recettes/{{ r.page }}"{% endif %} data-tuile-jour="{{ j.iso }}" data-page="{{ r.page if r else '' }}">
       {% if j.photo %}
       <img class="tuile-photo" src="{{ j.photo }}" alt="" loading="lazy" referrerpolicy="no-referrer">
       {% else %}

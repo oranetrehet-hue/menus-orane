@@ -40,7 +40,7 @@ git push
 
 ## 4. Préparer le panier Chronodrive
 
-Utilise Chrome (Claude in Chrome), sur chronodrive.com, avec le compte déjà connecté (drive de Pessac). Suis la mémoire (courses surgelés et Chronodrive).
+Utilise Chrome (Claude in Chrome), sur chronodrive.com, connecté ou non (drive de Pessac). Suis la mémoire (courses surgelés et Chronodrive).
 
 **Le profil Chrome, sans demander** : d'abord `select_browser` avec le profil « orane perso » (deviceId `5db5b573-0f6e-4dad-96c1-0a7a6ce70037`), puis `tabs_context_mcp`. Si l'extension dit qu'aucun navigateur n'est choisi et qu'il faut demander, ne demande pas : c'est la règle d'Orane (23/11), les courses passent toujours par « orane perso », jamais par « helvelor ».
 
@@ -48,7 +48,8 @@ Utilise Chrome (Claude in Chrome), sur chronodrive.com, avec le compte déjà co
 - Une fois ces produits au panier : `boite.py vider-achats`.
 - Relis le panier (page du panier) : quantités et doublons.
 - **Ne valide JAMAIS la commande et ne choisis pas de créneau** : Orane s'en occupe.
-- Si Chrome n'est pas joignable, si Chronodrive n'est pas connecté ou si quelque chose bloque, ne force rien : dis-le dans le message final.
+- **Chronodrive pas connecté (ou session expirée) : prépare quand même le panier, sans te connecter.** Le panier d'un visiteur passe sur le compte d'Orane dès qu'elle se connecte (Orane, 01/12 : « tu prépares le panier non connecté et quand je me connecte ça se met sur mon compte »). Ne jamais s'arrêter pour ça.
+- Si Chrome n'est pas joignable ou si quelque chose d'autre bloque, ne force rien : dis-le dans le message final.
 - Note le résumé du panier à la fin du fichier du menu (comme dans 2026-S46), puis republie l'appli (étape 3).
 
 ## 5. Prévenir dans l'appli

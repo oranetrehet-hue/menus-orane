@@ -86,6 +86,7 @@
 
   <div class="barre-actions">
     <button type="button" class="bouton-secondaire" data-retour-ouvrir>Une remarque</button>
+    {% if menu.slug != "favoris" %}<button type="button" class="bouton-secondaire bouton-fait" data-recette-fait="{{ r.page }}" aria-pressed="false">C'est fait</button>{% endif %}
     <button type="button" class="bouton-sombre" data-mode-cuisine aria-pressed="false">Mode cuisine</button>
   </div>
 </div>

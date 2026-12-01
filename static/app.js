@@ -1,6 +1,7 @@
 /* app.js — ce qui se passe sur le téléphone, sans réseau :
-   - « Ce soir » : le repas du jour (le soir, ou le midi quand le soir est au resto), sinon le prochain ;
-     les gestes « À anticiper » du jour ; dans la semaine, « Aujourd'hui » et les jours passés en retrait ;
+   - « Ce soir » : la première recette pas encore faite (on ne suit pas toujours les jours) ;
+     les gestes « À anticiper » du jour ; dans la semaine, « Aujourd'hui » et les recettes faites en retrait ;
+   - « C'est fait » sur une recette : partagé entre les téléphones (service « coches », semaine « faits ») ;
    - cases « Fait » des astuces et ingrédients cochés (mémorisés sur ce téléphone) ;
    - onglets Ingrédients / Étapes et mode cuisine (écran qui reste allumé) ;
    - filtres des favoris ; bouton retour qui revient vraiment à l'écran d'avant.
@@ -34,11 +35,41 @@
     dateDuJour.textContent = majuscule(JOURS[maintenant.getDay()]) + " " + maintenant.getDate() + " " + MOIS[maintenant.getMonth()];
   }
 
+  /* ---------- Recettes faites : cochées « C'est fait », partagées entre les deux téléphones ---------- */
+  // Ce qui grise une recette et fait passer à la suivante, c'est « C'est fait », pas la date :
+  // on ne suit pas toujours les jours (Orane, 01/12).
+  var API = lire("menus-api") || "https://menus-orane.lirelivre.workers.dev";
+  var CLE_FAITS = "recettes-faites";
+  function faitsLocaux() {
+    var t = lire(CLE_FAITS);
+    return t ? t.split("|").filter(Boolean) : [];
+  }
+  function estFaite(page) { return !!page && faitsLocaux().indexOf(page) !== -1; }
+  function marquer(page, fait) {
+    var l = faitsLocaux().filter(function (p) { return p !== page; });
+    if (fait) l.push(page);
+    ecrire(CLE_FAITS, l.join("|"));
+  }
+  function appelFaits(methode, corps) {
+    var code = lire("menus-code");
+    if (!code || !window.fetch) return Promise.reject();
+    var url = API + "/api/coches" + (methode === "GET" ? "?semaine=faits" : "");
+    return fetch(url, {
+      method: methode,
+      headers: { "content-type": "application/json", "x-code": code },
+      body: corps ? JSON.stringify(corps) : undefined,
+      cache: "no-store"
+    }).then(function (r) { if (!r.ok) throw r.status; return r.json(); });
+  }
+
   var jours = Array.prototype.slice.call(document.querySelectorAll("[data-jour]"));
   var h1 = document.querySelector("[data-titre-jour]");
-  if (h1) {
-    // Le repas d'aujourd'hui ; un repas du midi n'est plus « le repas du jour » l'après-midi venu.
+  function choisirRepas() {
+    if (!h1) return;
+    // La première recette pas encore faite. Un repas sans recette (resto, restes) suit encore la date.
     var choix = jours.filter(function (j) {
+      var page = j.getAttribute("data-page");
+      if (page) return !estFaite(page);
       var iso = j.getAttribute("data-jour");
       if (iso > aujourdhui) return true;
       if (iso < aujourdhui) return false;
@@ -49,11 +80,11 @@
       var iso = choix.getAttribute("data-jour");
       var moment = choix.getAttribute("data-moment") || "soir";
       var titre;
-      if (iso === aujourdhui) titre = moment === "midi" ? "Ce midi" : "Ce soir";
+      // En retard sur le planning : c'est quand même pour aujourd'hui.
+      if (iso <= aujourdhui) titre = moment === "midi" ? "Ce midi" : "Ce soir";
       else if (iso === demain) titre = "Demain " + moment;
       else titre = majuscule(choix.getAttribute("data-nom-jour") || "") + " " + moment;
       h1.textContent = titre;
-      // « Ce midi » sous le plat du soir : seulement si c'est bien aujourd'hui.
       choix.querySelectorAll("[data-midi-label]").forEach(function (l) {
         l.textContent = iso === aujourdhui ? "Ce midi" : "Le midi";
       });
@@ -65,17 +96,46 @@
   document.querySelectorAll("[data-astuce-jour]").forEach(function (a) {
     a.hidden = a.getAttribute("data-astuce-jour") !== aujourdhui;
   });
-  // La semaine en photos : « Aujourd'hui » sur le bon jour, les jours passés en retrait.
-  document.querySelectorAll("[data-tuile-jour]").forEach(function (t) {
-    var iso = t.getAttribute("data-tuile-jour");
-    if (iso === aujourdhui) {
-      t.classList.add("aujourdhui");
-      var label = t.querySelector("[data-jour-label]");
-      if (label) label.textContent = "Aujourd'hui";
-    } else if (iso && iso < aujourdhui) {
-      t.classList.add("passe");
-    }
+  // La semaine en photos : « Aujourd'hui » sur le bon jour, les recettes faites en retrait.
+  function griserTuiles() {
+    document.querySelectorAll("[data-tuile-jour]").forEach(function (t) {
+      var iso = t.getAttribute("data-tuile-jour");
+      var page = t.getAttribute("data-page");
+      if (iso === aujourdhui) {
+        t.classList.add("aujourdhui");
+        var label = t.querySelector("[data-jour-label]");
+        if (label) label.textContent = "Aujourd'hui";
+      }
+      // Sans recette (resto, restes) : en retrait une fois le jour passé, comme avant.
+      t.classList.toggle("passe", page ? estFaite(page) : !!iso && iso < aujourdhui);
+    });
+  }
+  // Le bouton « C'est fait » de la page d'une recette.
+  var boutonsFait = document.querySelectorAll("[data-recette-fait]");
+  function majBoutons() {
+    boutonsFait.forEach(function (b) {
+      var fait = estFaite(b.getAttribute("data-recette-fait"));
+      b.setAttribute("aria-pressed", String(fait));
+      b.textContent = fait ? "Fait ✓" : "C'est fait";
+    });
+  }
+  boutonsFait.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var page = b.getAttribute("data-recette-fait");
+      var fait = !estFaite(page);
+      marquer(page, fait);
+      majBoutons();
+      appelFaits("POST", { semaine: "faits", item: page, coche: fait, par: lire("menus-qui") }).catch(function () { /* hors ligne : gardé sur ce téléphone */ });
+    });
   });
+  function toutAfficher() { choisirRepas(); griserTuiles(); majBoutons(); }
+  toutAfficher();
+  // Ce que l'autre téléphone a coché : le service fait foi.
+  appelFaits("GET").then(function (d) {
+    var pages = (d.coches || []).map(function (c) { return c.item; });
+    ecrire(CLE_FAITS, pages.join("|"));
+    toutAfficher();
+  }).catch(function () { /* pas de réseau ou pas de code : ce téléphone seulement */ });
 
   // La semaine en photos : celle en cours ; une fois finie, la suivante si elle est déjà prête.
   var grilles = Array.prototype.slice.call(document.querySelectorAll("[data-grille]"));
