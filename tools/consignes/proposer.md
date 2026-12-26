@@ -32,6 +32,7 @@ Applique CLAUDE.md (étapes 2 à 5) et toute la mémoire (profil, contraintes, i
 - **Structure de la semaine** : idéale autant que pertinent, sans s'y enfermer.
 - **Anti-répétition** : rien des ~21 derniers jours (dossier `menus/`).
 - **Variété** (Orane, 26/12/2026 : « c'est toujours les mêmes menus ») : 1 ou 2 plats déjà faits ou favoris, tout le reste en plats jamais faits, cherchés dans les box (`sources.md`, en direct). Un plat déjà eu reste permis, mais pas toute la semaine. Compare avec tout le dossier `menus/`, pas seulement les 21 derniers jours, et évite la simple variante d'un plat habituel.
+- **Sources variées et du moment** (Orane, 26/12/2026 : « pourquoi y a que des recettes de Jow ?? ») : lance d'abord `python C:\Users\orane\code\menus-orane\tools\menus_semaine.py 25`, qui lit en direct ce que HelloFresh et Quitoque ont au menu en ce moment, à chaque nouveau menu. Au moins un plat HelloFresh et un plat Quitoque par semaine, **2 plats Jow au maximum**. Si un site est illisible, dis-le dans le message. Écarte ce qu'ils n'aiment pas (mémoire).
 - **Temps total** : 10 à 30 min, jamais plus de 35 min. Si la demande dit « rapide » ou « très simple » : 20 min maximum, cuisson comprise, vérifié sur la fiche de la recette.
 - **Gourmand ET ça va**, jamais « parce que c'est sain ».
 - **Restes à finir** : utilise-les.
