@@ -31,8 +31,8 @@ Applique CLAUDE.md (étapes 2 à 5) et toute la mémoire (profil, contraintes, i
 - **Nombre de dîners** : N dîners, un par soir coché. Chaque dîner couvre le déjeuner du lendemain : vérifie le premier midi.
 - **Structure de la semaine** : idéale autant que pertinent, sans s'y enfermer.
 - **Anti-répétition** : rien des ~21 derniers jours (dossier `menus/`).
-- **Sources** : d'abord `favoris.md`, puis les box (`sources.md`, consultées en direct).
-- **Temps de préparation** : 10 à 30 min, jamais plus de 35 min.
+- **Variété** (Orane, 26/12/2026 : « c'est toujours les mêmes menus ») : 1 ou 2 plats déjà faits ou favoris, tout le reste en plats jamais faits, cherchés dans les box (`sources.md`, en direct). Un plat déjà eu reste permis, mais pas toute la semaine. Compare avec tout le dossier `menus/`, pas seulement les 21 derniers jours, et évite la simple variante d'un plat habituel.
+- **Temps total** : 10 à 30 min, jamais plus de 35 min. Si la demande dit « rapide » ou « très simple » : 20 min maximum, cuisson comprise, vérifié sur la fiche de la recette.
 - **Gourmand ET ça va**, jamais « parce que c'est sain ».
 - **Restes à finir** : utilise-les.
 - **Au 2e tour** : garde **à l'identique** les plats gardés (même `id`, même contenu). Remplace **seulement** les plats à changer, en tenant compte de la raison. Ne refais pas tout.
