@@ -36,6 +36,7 @@ Applique CLAUDE.md (étapes 2 à 5) et toute la mémoire (profil, contraintes, i
 - **Gourmand ET ça va**, jamais « parce que c'est sain ».
 - **Restes à finir** : utilise-les.
 - **Au 2e tour** : garde **à l'identique** les plats gardés (même `id`, même contenu). Remplace **seulement** les plats à changer, en tenant compte de la raison. Ne refais pas tout.
+- **Commentaire sans plat à changer** (« tout gardé » + un commentaire, menu pas validé) : applique ce que dit le commentaire, y compris s'il demande de changer un plat, et renvoie une proposition. Ne considère jamais le menu comme validé.
 
 ## 4. Envoyer la proposition
 

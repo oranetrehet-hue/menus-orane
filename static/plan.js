@@ -227,7 +227,7 @@
   var TEXTES_ATTENTE = {
     demande: ["Claude prépare votre menu", "Il relit vos derniers menus et vos favoris, et cherche les recettes chez Jow, HelloFresh et Quitoque. Ça prend en général 3 à 5 minutes : la proposition vous attendra ici."],
     en_cours: ["Claude prépare votre menu", "Il relit vos derniers menus et vos favoris, et cherche les recettes chez Jow, HelloFresh et Quitoque. Ça prend en général 3 à 5 minutes : la proposition vous attendra ici."],
-    retours: ["Claude change les plats", "Il remplace seulement les plats que vous avez refusés, en tenant compte de vos raisons."],
+    retours: ["Claude change les plats", "Il lit vos remarques et ne touche pas aux plats que vous gardez."],
     valide: ["Claude publie le menu", "Il écrit les recettes en entier, met l'appli à jour, puis prépare le panier Chronodrive. Il ne passe jamais la commande : tu choisis le créneau et tu valides."],
     finalisation: ["Claude publie le menu", "Il écrit les recettes en entier, met l'appli à jour, puis prépare le panier Chronodrive. Il ne passe jamais la commande : tu choisis le créneau et tu valides."]
   };
@@ -238,15 +238,46 @@
   var envoyerProp = etats.proposition.querySelector("[data-prop-envoyer]");
   var msgProp = etats.proposition.querySelector("[data-prop-msg]");
 
+  var motProp = etats.proposition.querySelector("[data-prop-commentaire]");
+  var validerAvecMot = etats.proposition.querySelector("[data-prop-valider-mot]");
+  var CLE_BROUILLON = "menus-plan-brouillon";
+
+  // Ce qui est écrit reste sur le téléphone tant que ce n'est pas parti (appli fermée, page rechargée).
+  function numeroTour(p) { return p.id + "-" + (p.tour || 0); }
+  function garderBrouillon() {
+    if (!etat || !etat.plan) return;
+    try {
+      localStorage.setItem(CLE_BROUILLON, JSON.stringify({ tour: numeroTour(etat.plan), avis: avis, mot: motProp.value }));
+    } catch (_e) { /* ignore */ }
+  }
+  function lireBrouillon(p) {
+    try {
+      var b = JSON.parse(localStorage.getItem(CLE_BROUILLON) || "null");
+      return b && b.tour === numeroTour(p) ? b : { avis: {}, mot: "" };
+    } catch (_e) { return { avis: {}, mot: "" }; }
+  }
+  function oublierBrouillon() {
+    try { localStorage.removeItem(CLE_BROUILLON); } catch (_e) { /* ignore */ }
+    motProp.value = "";
+  }
+
+  // Un mot écrit part tel quel à Claude : il ne faut pas avoir à « valider » pour l'envoyer.
   function majBouton() {
     var n = Object.keys(avis).filter(function (k) { return !avis[k].ok; }).length;
-    envoyerProp.textContent = n ? "Envoyer à Claude · " + n + " plat" + (n > 1 ? "s" : "") + " à changer" : "Valider le menu";
+    var mot = !!motProp.value.trim();
+    envoyerProp.textContent = n ? "Envoyer à Claude · " + n + " plat" + (n > 1 ? "s" : "") + " à changer"
+      : mot ? "Envoyer mon commentaire" : "Valider le menu";
+    validerAvecMot.hidden = !!n || !mot;
   }
+  motProp.addEventListener("input", function () { majBouton(); garderBrouillon(); });
   function rendreProposition(p) {
     var prop = p.proposition || {};
     etats.proposition.querySelector("[data-prop-message]").textContent = propre(prop.message || p.message);
     listeProp.innerHTML = "";
+    msgProp.textContent = "";
     avis = {};
+    var brouillon = lireBrouillon(p);
+    motProp.value = brouillon.mot || "";
     (prop.plats || []).forEach(function (pl) {
       avis[pl.id] = { ok: true, raison: "" };
       var c = B.el("article", "carte prop-plat");
@@ -286,7 +317,7 @@
       zone.rows = 2;
       zone.maxLength = 300;
       zone.placeholder = "Déjà mangé récemment, trop gras, pas envie de poisson…";
-      zone.addEventListener("input", function () { avis[pl.id].raison = zone.value.trim(); });
+      zone.addEventListener("input", function () { avis[pl.id].raison = zone.value.trim(); garderBrouillon(); });
       raison.appendChild(lab);
       raison.appendChild(zone);
       garder.addEventListener("click", function () {
@@ -296,23 +327,34 @@
         raison.hidden = true;
         c.classList.remove("a-changer");
         majBouton();
+        garderBrouillon();
       });
-      changer.addEventListener("click", function () {
+      function aChanger() {
         avis[pl.id].ok = false;
         garder.setAttribute("aria-pressed", "false");
         changer.setAttribute("aria-pressed", "true");
         raison.hidden = false;
         c.classList.add("a-changer");
+      }
+      changer.addEventListener("click", function () {
+        aChanger();
         zone.focus();
         majBouton();
+        garderBrouillon();
       });
+      var note = brouillon.avis && brouillon.avis[pl.id];
+      if (note) {
+        zone.value = note.raison || "";
+        avis[pl.id].raison = zone.value;
+        if (!note.ok) aChanger();
+      }
       c.appendChild(seg);
       c.appendChild(raison);
       listeProp.appendChild(c);
     });
     majBouton();
   }
-  envoyerProp.addEventListener("click", function () {
+  function envoyerReponse(valider) {
     var p = etat && etat.plan;
     if (!p) return;
     var refus = Object.keys(avis).filter(function (k) { return !avis[k].ok; });
@@ -325,19 +367,26 @@
     }
     var corps = {
       plats: avis,
-      commentaire: etats.proposition.querySelector("[data-prop-commentaire]").value.trim(),
-      valider: !refus.length,
+      commentaire: motProp.value.trim(),
+      valider: valider && !refus.length,
       par: B.moi()
     };
     var envoi = function () {
       envoyerProp.disabled = true;
       msgProp.textContent = "Envoi…";
       B.appel("POST", "/api/plan/" + p.id + "/reponse", corps)
-        .then(function () { msgProp.textContent = ""; charger(); })
-        .catch(function () { msgProp.textContent = "Pas envoyé : pas de connexion ? Réessaie."; })
+        .then(function () { msgProp.textContent = ""; oublierBrouillon(); charger(); })
+        .catch(function (e) {
+          var code = e && e.code;
+          msgProp.textContent = code === 409 ? "Pas envoyé : ce menu a changé entre-temps. Actualise la page."
+            : code === 401 ? "Pas envoyé : entre à nouveau le code de la maison, puis renvoie."
+            : "Pas envoyé : pas de connexion ? Ton texte est gardé, réessaie.";
+          msgProp.scrollIntoView({ block: "center" });
+          if (code === 401) B.ouvrirProfil("Le code de la maison a changé : entre-le à nouveau.");
+        })
         .then(function () { envoyerProp.disabled = false; });
     };
-    if (refus.length) {
+    if (!corps.valider) {
       envoi();
       return;
     }
@@ -347,7 +396,9 @@
       oui: "Valider le menu",
       danger: false
     }).then(function (ok) { if (ok) envoi(); });
-  });
+  }
+  envoyerProp.addEventListener("click", function () { envoyerReponse(!motProp.value.trim()); });
+  validerAvecMot.addEventListener("click", function () { envoyerReponse(true); });
 
   /* 3. La question de Claude */
   var repondre = etats.question.querySelector("[data-question-envoyer]");
